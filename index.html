@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Cadastro</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+    }
+    .main {
+      width: 95%;
+      max-width: 1300px;
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 20px;
+    }
+    .container {
+      display: flex;
+      justify-content: space-between;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .section {
+      flex: 1;
+      margin: 0 15px;
+      text-align: center;
+    }
+    h2 {
+      color: #34495e;
+      margin-top: 15px;
+      font-size: 18px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 5px;
+    }
+    h3 {
+      color: #34495e; /* tom mais claro igual ao título "Cadastro" */
+      margin-top: 15px;
+      font-size: 16px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 5px;
+    }
+    input {
+      margin: 10px 0;
+      padding: 10px;
+      width: 90%;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      transition: border-color 0.3s;
+    }
+    input:focus {
+      border-color: #27ae60;
+      outline: none;
+    }
+    button {
+      margin-top: 10px;
+      padding: 12px;
+      width: 90%;
+      background-color: #27ae60;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #1e8449;
+    }
+    p {
+      font-size: 14px;
+      margin-top: 5px;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 10px;
+    }
+    ul li {
+      background: #f4f6f7; /* tom mais claro para combinar */
+      margin: 5px 0;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #2c3e50;
+    }
+    .report {
+      margin-top: 20px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="main">
+    <h1>Sistema de Cadastro</h1>
+    <div class="container">
+      <!-- Cadastro -->
+      <div class="section">
+        <h2>Cadastro</h2>
+        <input type="text" id="nome" placeholder="Nome completo">
+        <input type="email" id="email" placeholder="E-mail">
+        <input type="password" id="senha" placeholder="Senha">
+        <button onclick="cadastrarUsuario()">Cadastrar</button>
+        <p id="msgCadastro"></p>
+        <h3>Usuários Cadastrados</h3>
+        <ul id="listaUsuarios"></ul>
+      </div>
+
+      <!-- Login -->
+      <div class="section">
+        <h2>Login</h2>
+        <input type="email" id="loginEmail" placeholder="E-mail">
+        <input type="password" id="loginSenha" placeholder="Senha">
+        <button onclick="login()">Entrar</button>
+        <p id="msgLogin"></p>
+      </div>
+
+      <!-- Tarefas -->
+      <div class="section">
+        <h2>Tarefas</h2>
+        <input type="text" id="tarefa" placeholder="Descrição da tarefa">
+        <button onclick="adicionarTarefa()">Adicionar</button>
+        <ul id="listaTarefas"></ul>
+      </div>
+    </div>
+
+    <!-- Relatórios -->
+    <div class="report">
+      <h2>Relatórios</h2>
+      <p id="relatorioUsuarios">Total de usuários cadastrados: 0</p>
+      <p id="relatorioTarefas">Total de tarefas adicionadas: 0</p>
+    </div>
+  </div>
+
+  <script>
+    let usuarios = [];
+    let tarefas = [];
+
+    function cadastrarUsuario() {
+      const nome = document.getElementById("nome").value;
+      const email = document.getElementById("email").value;
+      const senha = document.getElementById("senha").value;
+
+      if (!nome || !email || !senha) {
+        document.getElementById("msgCadastro").style.color = "#e74c3c";
+        document.getElementById("msgCadastro").innerText = "Preencha todos os campos!";
+        return;
+      }
+
+      usuarios.push({ nome, email, senha });
+      document.getElementById("msgCadastro").style.color = "#27ae60";
+      document.getElementById("msgCadastro").innerText = "Usuário cadastrado com sucesso!";
+      atualizarListaUsuarios();
+      atualizarRelatorios();
+    }
+
+    function login() {
+      const email = document.getElementById("loginEmail").value;
+      const senha = document.getElementById("loginSenha").value;
+
+      const usuario = usuarios.find(u => u.email === email && u.senha === senha);
+
+      if (usuario) {
+        document.getElementById("msgLogin").style.color = "#27ae60";
+        document.getElementById("msgLogin").innerText = "Login realizado com sucesso!";
+      } else {
+        document.getElementById("msgLogin").style.color = "#e74c3c";
+        document.getElementById("msgLogin").innerText = "E-mail ou senha inválidos.";
+      }
+    }
+
+    function adicionarTarefa() {
+      const tarefa = document.getElementById("tarefa").value;
+      if (!tarefa) return;
+
+      tarefas.push(tarefa);
+      atualizarListaTarefas();
+      document.getElementById("tarefa").value = "";
+      atualizarRelatorios();
+    }
+
+    function atualizarListaUsuarios() {
+      const lista = document.getElementById("listaUsuarios");
+      lista.innerHTML = "";
+      usuarios.forEach(u => {
+        const li = document.createElement("li");
+        li.textContent = `${u.nome} - ${u.email}`;
+        lista.appendChild(li);
+      });
+    }
+
+    function atualizarListaTarefas() {
+      const lista = document.getElementById("listaTarefas");
+      lista.innerHTML = "";
+      tarefas.forEach(t => {
+        const li = document.createElement("li");
+        li.textContent = t;
+        lista.appendChild(li);
+      });
+    }
+
+    function atualizarRelatorios() {
+      document.getElementById("relatorioUsuarios").innerText = 
+        `Total de usuários cadastrados: ${usuarios.length}`;
+      document.getElementById("relatorioTarefas").innerText = 
+        `Total de tarefas adicionadas: ${tarefas.length}`;
+    }
+  </script>
+</body>
+</html>
